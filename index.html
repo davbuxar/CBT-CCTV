@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CCTV BR-008</title>
+<title>CBT-CCTV-BR008</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b1464">
 <style>
@@ -245,15 +245,17 @@ function download(v){
   toast("Download started");
 }
 async function share(v){
-  const url=viewUrl(v);                       // only the video link is shared
+  const url=viewUrl(v);                       // only the video link is copied
   call({action:"log",type:"SHARE",video:v});
-  try{
-    if(navigator.share){ await navigator.share({url}); return; }
-    await navigator.clipboard.writeText(url); toast("Video link copied");
-  }catch(e){
-    if(e.name==="AbortError") return;
-    prompt("Copy this video link:",url);
+  try{ await navigator.clipboard.writeText(url); }
+  catch(e){
+    const t=document.createElement("textarea"); t.value=url; t.style.cssText="position:fixed;opacity:0";
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0,url.length);
+    let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
+    t.remove();
+    if(!ok){ prompt("Copy this video link:",url); return; }
   }
+  toast("Video link copied ✓");
 }
 if(token) start();
 </script>
